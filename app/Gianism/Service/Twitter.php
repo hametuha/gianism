@@ -570,7 +570,7 @@ class Twitter extends NoMailService {
 	 *
 	 * @return object|\WP_Error Json format object.
 	 */
-	private function follow_me( TwitterOAuth $oauth = null, $screen_name = '' ) {
+	private function follow_me( ?TwitterOAuth $oauth = null, $screen_name = '' ) {
 		return new \WP_Error( 'twitter_api_error', __( 'Follow API is deprecated.', 'gianism' ) );
 	}
 
