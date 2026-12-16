@@ -129,6 +129,9 @@ class Analytics extends PluginBase {
 		}
 		switch ( $action ) {
 			case 'analytics':
+				if ( ! current_user_can( 'manage_options' ) || ! $this->input->verify_nonce( $this->input->nonce_action( 'google_analytics' ) ) ) {
+					$this->input->wp_die( __( 'You have no permission.', 'gianism' ), 403 );
+				}
 				$redirect_to = $this->input->get( 'redirect_to' );
 				try {
 					if ( $this->input->get( 'delete' ) ) {
@@ -140,6 +143,7 @@ class Analytics extends PluginBase {
 						$this->session->write( 'action', 'analytics-token' );
 						$this->session->write( 'redirect_to', $this->input->get( 'redirect_to' ) );
 						$this->ga_client->setApprovalPrompt( 'force' );
+						$this->ga_client->setState( $this->create_state() );
 						$url = $this->ga_client->createAuthUrl();
 						wp_redirect( $url );
 						exit;
@@ -151,6 +155,9 @@ class Analytics extends PluginBase {
 				}
 				break;
 			case 'analytics-token':
+				if ( ! current_user_can( 'manage_options' ) || ! $this->verify_state( $this->input->get( 'state' ) ) ) {
+					$this->input->wp_die( __( 'You have no permission.', 'gianism' ), 403 );
+				}
 				try {
 					$code = isset( $args['code'] ) ? $args['code'] : '';
 					if ( $code && $this->ga_client->fetchAccessTokenWithAuthCode( $code ) ) {
@@ -238,6 +245,46 @@ SQL;
 		}
 	}
 
+
+	/**
+	 * Get transient key of OAuth state. Each authorization request has its own key.
+	 *
+	 * @since 6.0.3
+	 * @param string $state
+	 * @return string
+	 */
+	private function state_key( $state ) {
+		return 'gianism_ga_state_' . get_current_user_id() . '_' . hash( 'sha256', $state );
+	}
+
+	/**
+	 * Create one-time OAuth state for current user and keep it on the server.
+	 *
+	 * @since 6.0.3
+	 * @return string
+	 */
+	protected function create_state() {
+		$state = wp_generate_password( 40, false );
+		set_transient( $this->state_key( $state ), 1, 20 * MINUTE_IN_SECONDS );
+		return $state;
+	}
+
+	/**
+	 * Verify OAuth state of current user.
+	 *
+	 * State is valid only for the request which succeeded in deleting it.
+	 *
+	 * @since 6.0.3
+	 * @param mixed $state State returned from Google.
+	 * @return bool
+	 */
+	protected function verify_state( $state ) {
+		if ( ! is_string( $state ) || '' === $state ) {
+			return false;
+		}
+		$key = $this->state_key( $state );
+		return get_transient( $key ) && delete_transient( $key );
+	}
 
 	/**
 	 * Save token
