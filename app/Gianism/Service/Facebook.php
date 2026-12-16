@@ -228,6 +228,9 @@ class Facebook extends NoMailService {
 	 * @param \WP_Query $wp_query
 	 */
 	public function handle_admin( \WP_Query $wp_query ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			$this->input->wp_die( __( 'You have no permission.', 'gianism' ), 403 );
+		}
 		try {
 			if ( $this->input->request( 'publish' ) ) {
 				add_filter(
@@ -400,6 +403,9 @@ class Facebook extends NoMailService {
 				exit;
 				break;
 			case 'admin':
+				if ( ! current_user_can( 'manage_options' ) ) {
+					$this->input->wp_die( __( 'You have no permission.', 'gianism' ), 403 );
+				}
 				try {
 					$helper     = $this->api->getRedirectLoginHelper();
 					$token      = $helper->getAccessToken( $this->get_redirect_endpoint() );
