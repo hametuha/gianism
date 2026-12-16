@@ -247,6 +247,17 @@ SQL;
 
 
 	/**
+	 * Get transient key of OAuth state. Each authorization request has its own key.
+	 *
+	 * @since 6.0.3
+	 * @param string $state
+	 * @return string
+	 */
+	private function state_key( $state ) {
+		return 'gianism_ga_state_' . get_current_user_id() . '_' . hash( 'sha256', $state );
+	}
+
+	/**
 	 * Create one-time OAuth state for current user and keep it on the server.
 	 *
 	 * @since 6.0.3
@@ -254,22 +265,25 @@ SQL;
 	 */
 	protected function create_state() {
 		$state = wp_generate_password( 40, false );
-		set_transient( 'gianism_ga_state_' . get_current_user_id(), $state, 20 * MINUTE_IN_SECONDS );
+		set_transient( $this->state_key( $state ), 1, 20 * MINUTE_IN_SECONDS );
 		return $state;
 	}
 
 	/**
-	 * Verify OAuth state of current user. State is discarded once checked.
+	 * Verify OAuth state of current user.
+	 *
+	 * State is valid only for the request which succeeded in deleting it.
 	 *
 	 * @since 6.0.3
 	 * @param mixed $state State returned from Google.
 	 * @return bool
 	 */
 	protected function verify_state( $state ) {
-		$key   = 'gianism_ga_state_' . get_current_user_id();
-		$saved = get_transient( $key );
-		delete_transient( $key );
-		return is_string( $saved ) && '' !== $saved && is_string( $state ) && hash_equals( $saved, $state );
+		if ( ! is_string( $state ) || '' === $state ) {
+			return false;
+		}
+		$key = $this->state_key( $state );
+		return get_transient( $key ) && delete_transient( $key );
 	}
 
 	/**

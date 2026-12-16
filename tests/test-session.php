@@ -133,6 +133,16 @@ class Gianism_Session_Test extends WP_UnitTestCase {
 		$state = $this->call( Analytics::get_instance(), 'create_state', [] );
 		$this->assertTrue( $this->call( Analytics::get_instance(), 'verify_state', [ $state ] ) );
 		$this->assertFalse( $this->call( Analytics::get_instance(), 'verify_state', [ $state ] ) );
+		// Parallel requests do not break each other, and state belongs to the user.
+		$first  = $this->call( Analytics::get_instance(), 'create_state', [] );
+		$second = $this->call( Analytics::get_instance(), 'create_state', [] );
+		$admin  = get_current_user_id();
+		$this->login_as( 'administrator' );
+		$this->assertFalse( $this->call( Analytics::get_instance(), 'verify_state', [ $first ] ) );
+		wp_set_current_user( $admin );
+		$this->assertFalse( $this->call( Analytics::get_instance(), 'verify_state', [ 'wrong' ] ) );
+		$this->assertTrue( $this->call( Analytics::get_instance(), 'verify_state', [ $first ] ) );
+		$this->assertTrue( $this->call( Analytics::get_instance(), 'verify_state', [ $second ] ) );
 		// With nonce, deletion works.
 		$_REQUEST = [ '_wpnonce' => wp_create_nonce( 'wp_gianism_google_analytics' ) ];
 		$this->assertSame( home_url( '/done' ), $this->run_analytics( 'analytics' ) );
