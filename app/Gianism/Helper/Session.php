@@ -44,7 +44,20 @@ class Session extends Singleton {
 	}
 
 	/**
-	 * Get cookie data as JSON.
+	 * Calculate signature of cookie payload.
+	 *
+	 * @since 6.0.3
+	 * @param string $payload JSON string.
+	 * @return string
+	 */
+	protected function sign( $payload ) {
+		return hash_hmac( 'sha256', $this->name . '|' . $payload, wp_salt( 'auth' ) );
+	}
+
+	/**
+	 * Get cookie data.
+	 *
+	 * Cookie format is "{signature}|{json}". Unsigned or tampered cookie is discarded.
 	 *
 	 * @return array
 	 */
@@ -53,8 +66,15 @@ class Session extends Singleton {
 			return [];
 		}
 		$cookie = $_COOKIE[ $this->name ];
-		$cookie = json_decode( stripslashes( $cookie ), true );
-		return is_array( $cookie ) ? $cookie : [];
+		if ( ! is_string( $cookie ) ) {
+			return [];
+		}
+		$parts = explode( '|', stripslashes( $cookie ), 2 );
+		if ( 2 !== count( $parts ) || ! hash_equals( $this->sign( $parts[1] ), $parts[0] ) ) {
+			return [];
+		}
+		$data = json_decode( $parts[1], true );
+		return is_array( $data ) ? $data : [];
 	}
 
 	/**
@@ -73,9 +93,9 @@ class Session extends Singleton {
 	 */
 	protected function save_cookie() {
 		$this->ensure_cookie();
-		$json   = json_encode( $this->data );
+		$json   = (string) json_encode( $this->data );
 		$expire = time() + 60 * 20;
-		return gianism_set_cookie( $this->name, rawurlencode( $json ), $expire );
+		return gianism_set_cookie( $this->name, rawurlencode( $this->sign( $json ) . '|' . $json ), $expire );
 	}
 
 	/**
