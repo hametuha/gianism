@@ -78,6 +78,14 @@ Please report security bugs found in the source code of the Gianism plugin throu
 
 Here is a list of change logs.
 
+### 6.0.3
+
+* **Security:** Fix missing authorization in the Google Analytics token handling. Please update as soon as possible. Thanks to Elieve and Patchstack for reporting.
+* Session cookies are now signed. Users in the middle of SNS login during the update need to start over.
+* Connecting Facebook API as an administrator now requires the `manage_options` capability.
+* Fix a deprecation notice in PHP 8.4 and over. Thanks [@trailwww-cell](https://github.com/hametuha/gianism/pull/209)!
+* Update bundled libraries.
+
 ### 6.0.2
 
 * **Text domain is changed from `wp-gianism` to `gianism`** to match the WordPress.org slug. Translations are now served from [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/gianism/). The bundled Japanese translation is used as a fallback for strings missing in language packs. If your code customizes Gianism's strings with the `gettext` filter, please update the text domain.
