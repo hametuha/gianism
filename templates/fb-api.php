@@ -63,7 +63,7 @@ if ( is_wp_error( $error ) ) :
 					foreach ( $facebook->admin_pages as $account ) {
 						$out[] = sprintf(
 							'<label><input type="radio" name="fb_account_id" value="%s"%s /> %s</label>',
-							$account['id'],
+							esc_attr( $account['id'] ),
 							checked( $account['id'], $facebook->admin_id, false ),
 							esc_html( $account['name'] )
 						);

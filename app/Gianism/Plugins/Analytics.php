@@ -137,7 +137,7 @@ class Analytics extends PluginBase {
 					if ( $this->input->get( 'delete' ) ) {
 						$this->save_token( '', true );
 						$this->add_message( __( 'Token deleted.', 'gianism' ) );
-						wp_redirect( $redirect_to );
+						wp_safe_redirect( $redirect_to );
 						exit;
 					} else {
 						$this->session->write( 'action', 'analytics-token' );
@@ -150,7 +150,7 @@ class Analytics extends PluginBase {
 					}
 				} catch ( \Exception $e ) {
 					$this->add_message( $e->getMessage(), true );
-					wp_redirect( $redirect_to );
+					wp_safe_redirect( $redirect_to );
 					exit;
 				}
 				break;
@@ -167,7 +167,7 @@ class Analytics extends PluginBase {
 						// Add message
 						$this->add_message( __( 'Now you got token!', 'gianism' ) );
 						// Redirect
-						wp_redirect( $args['redirect_to'] );
+						wp_safe_redirect( $args['redirect_to'] );
 						exit;
 					} else {
 						throw new \Exception( __( 'Failed to authenticate with Google API.', 'gianism' ) );
@@ -190,14 +190,14 @@ class Analytics extends PluginBase {
 						)
 					) ) {
 						$this->add_message( __( 'Options updated.', 'gianism' ) );
-						wp_redirect( $this->input->post( 'redirect_to' ) );
+						wp_safe_redirect( $this->input->post( 'redirect_to' ) );
 						exit;
 					} else {
 						throw new \Exception( __( 'Nothing changed.', 'gianism' ), 500 );
 					}
 				} catch ( \Exception $e ) {
 					$this->add_message( $e->getMessage(), true );
-					wp_redirect( $this->input->request( 'redirect_to' ) );
+					wp_safe_redirect( $this->input->request( 'redirect_to' ) );
 					exit;
 				}
 				break;
@@ -231,11 +231,11 @@ SQL;
 						throw new \Exception( __( 'Sorry, but failed to create table.', 'gianism' ), 500 );
 					}
 					$this->add_message( __( 'Table created.', 'gianism' ) );
-					wp_redirect( $this->input->get( 'redirect_to' ) );
+					wp_safe_redirect( $this->input->get( 'redirect_to' ) );
 					exit;
 				} catch ( \Exception $e ) {
 					$this->add_message( $e->getMessage(), true );
-					wp_redirect( $this->input->get( 'redirect_to' ) );
+					wp_safe_redirect( $this->input->get( 'redirect_to' ) );
 					exit;
 				}
 				break;

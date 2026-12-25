@@ -78,6 +78,14 @@ Please report security bugs found in the source code of the Gianism plugin throu
 
 Here is a list of change logs.
 
+### 6.0.5
+
+* **Security:** Fix stored XSS in the confirmation dialog of login buttons.
+* **Security:** Fix open redirect after SNS login. If you redirect users to another host after login, please allow it with the [allowed_redirect_hosts](https://developer.wordpress.org/reference/hooks/allowed_redirect_hosts/) filter hook.
+* **Security:** Google login now verifies the `state` parameter to prevent CSRF.
+* Harden output escaping on admin screens.
+* Update bundled libraries.
+
 ### 6.0.4
 
 * **Security:** Fix stored XSS in the `gianism_limit` shortcode. Sites using the X bot are affected. Please update as soon as possible. Thanks to Yukou Tashiro and Patchstack for reporting.
