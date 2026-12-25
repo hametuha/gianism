@@ -84,6 +84,7 @@ Here is a list of change logs.
 * **Security:** Fix open redirect after SNS login. If you redirect users to another host after login, please allow it with the [allowed_redirect_hosts](https://developer.wordpress.org/reference/hooks/allowed_redirect_hosts/) filter hook.
 * **Security:** Google login now verifies the `state` parameter to prevent CSRF.
 * Harden output escaping on admin screens.
+* Fix a deprecation notice in PHP 8.5. Thanks @trailwww-cell!
 * Update bundled libraries.
 
 ### 6.0.4
