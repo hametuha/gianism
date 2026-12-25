@@ -2,7 +2,7 @@
 
 Contributors: hametuha, Takahashi_Fumiki  
 Tags: facebook,twitter,google,social,sns  
-Tested up to: 7.1  
+Tested up to: 7.2  
 Stable Tag: nightly  
 License:  GPL2 or Later  
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -77,6 +77,11 @@ Please report security bugs found in the source code of the Gianism plugin throu
 ##  Changelog 
 
 Here is a list of change logs.
+
+### 6.0.4
+
+* **Security:** Fix stored XSS in the `gianism_limit` shortcode. Sites using the X bot are affected. Please update as soon as possible. Thanks to Yukou Tashiro and Patchstack for reporting.
+* The `placeholder` attribute of `gianism_limit` now accepts only `%s` for the rest time, and HTML tags in it are escaped.
 
 ### 6.0.3
 

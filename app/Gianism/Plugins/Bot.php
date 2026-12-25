@@ -365,7 +365,7 @@ SQL;
 		foreach ( $posts as $post ) {
 			setup_postdata( $post );
 			// Make tweet.
-			$excerpt = do_shortcode( $post->post_content );
+			$excerpt = $this->expand_short_codes( $post->post_content );
 
 			/**
 			 * gianism_tweet_content
@@ -454,29 +454,64 @@ SQL;
 	 * Register short codes
 	 */
 	public function register_short_code() {
-		$gianism = $this;
-		// Time limit
-		add_shortcode(
-			'gianism_limit',
-			function ( $args, $content = '' ) use ( $gianism ) {
-				$args = shortcode_atts(
-					array(
-						'limit'       => '',
-						'placeholder' => $gianism->_( '%s left' ),
-					),
-					$args
-				);
-				$left = strtotime( $args['limit'] ) - time();
-				if ( $left / ( 60 * 60 * 24 * 30 ) > 1 ) {
-					return sprintf( $args['placeholder'], sprintf( $gianism->_( '%s months' ), floor( $left / ( 60 * 60 * 24 * 30 ) ) ) );
-				} elseif ( $left / ( 60 * 60 * 24 ) > 1 ) {
-					return sprintf( $args['placeholder'], sprintf( $gianism->_( '%s days' ), floor( $left / ( 60 * 60 * 24 ) ) ) );
-				} elseif ( $left / ( 60 * 60 ) > 1 ) {
-					return sprintf( $args['placeholder'], sprintf( $gianism->_( '%s hours' ), floor( $left / ( 60 * 60 ) ) ) );
-				} else {
-					return sprintf( $args['placeholder'], sprintf( $gianism->_( '%s minutes' ), floor( $left / 60 ) ) );
-				}
-			}
+		add_shortcode( 'gianism_limit', array( $this, 'limit_short_code' ) );
+	}
+
+	/**
+	 * Display rest time until the limit.
+	 *
+	 * @param array|string $args Attributes of short code.
+	 *
+	 * @return string Escaped HTML.
+	 */
+	public function limit_short_code( $args = array() ) {
+		$args = shortcode_atts(
+			array(
+				'limit'       => '',
+				'placeholder' => __( '%s left', 'gianism' ),
+			),
+			$args
 		);
+		$left = strtotime( $args['limit'] ) - time();
+		if ( $left / MONTH_IN_SECONDS > 1 ) {
+			$rest = sprintf( __( '%s months', 'gianism' ), floor( $left / MONTH_IN_SECONDS ) );
+		} elseif ( $left / DAY_IN_SECONDS > 1 ) {
+			$rest = sprintf( __( '%s days', 'gianism' ), floor( $left / DAY_IN_SECONDS ) );
+		} elseif ( $left / HOUR_IN_SECONDS > 1 ) {
+			$rest = sprintf( __( '%s hours', 'gianism' ), floor( $left / HOUR_IN_SECONDS ) );
+		} else {
+			$rest = sprintf( __( '%s minutes', 'gianism' ), floor( $left / MINUTE_IN_SECONDS ) );
+		}
+		// The placeholder is written by post authors. Never use it as a format string of sprintf().
+		$text = strtr(
+			$args['placeholder'],
+			array(
+				'%%'   => '%',
+				'%s'   => $rest,
+				'%1$s' => $rest,
+			)
+		);
+		return esc_html( $text );
+	}
+
+	/**
+	 * Expand short codes in tweet.
+	 *
+	 * Tweet is plain text, so HTML entities in gianism_limit should be decoded.
+	 *
+	 * @param string $content Content of tweet.
+	 *
+	 * @return string Plain text. Escape before displaying as HTML.
+	 */
+	protected function expand_short_codes( $content ) {
+		$decode = function ( $output, $tag ) {
+			return 'gianism_limit' === $tag ? wp_specialchars_decode( $output, ENT_QUOTES ) : $output;
+		};
+		add_filter( 'do_shortcode_tag', $decode, 10, 2 );
+		try {
+			return do_shortcode( $content );
+		} finally {
+			remove_filter( 'do_shortcode_tag', $decode, 10 );
+		}
 	}
 }
