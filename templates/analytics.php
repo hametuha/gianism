@@ -63,7 +63,7 @@ $analytics = \Gianism\Plugins\Analytics::get_instance();
 				<th><label for="ga-account"><?php _e( 'Account', 'gianism' ); ?></label></th>
 				<td>
 					<select class="ga-profile-select" name="ga-account" id="ga-account"
-							data-ga-account-id="<?php echo $analytics->ga_profile['account']; ?>"
+							data-ga-account-id="<?php echo esc_attr( $analytics->ga_profile['account'] ); ?>"
 							data-child="ga-profile" data-clear-target="1">
 						<option
 							value="0"<?php selected( ! $analytics->ga_profile['account'] ); ?>><?php _e( 'Please select', 'gianism' ); ?></option>
@@ -85,7 +85,7 @@ $analytics = \Gianism\Plugins\Analytics::get_instance();
 				<th><label for="ga-profile"><?php _e( 'Profile', 'gianism' ); ?></label></th>
 				<td>
 					<select class="ga-profile-select" name="ga-profile" id="ga-profile"
-							data-ga-profile-id="<?php echo $analytics->ga_profile['profile']; ?>" data-child="ga-view"
+							data-ga-profile-id="<?php echo esc_attr( $analytics->ga_profile['profile'] ); ?>" data-child="ga-view"
 							data-clear-target="2">
 						<option
 							value="0"<?php selected( ! $analytics->ga_profile['profile'] ); ?>><?php _e( 'Please select', 'gianism' ); ?></option>
@@ -97,7 +97,7 @@ $analytics = \Gianism\Plugins\Analytics::get_instance();
 			<tr>
 				<th><label for="ga-view"><?php _e( 'View', 'gianism' ); ?></label></th>
 				<td>
-					<select name="ga-view" id="ga-view" data-ga-view-id="<?php echo $analytics->ga_profile['view']; ?>">
+					<select name="ga-view" id="ga-view" data-ga-view-id="<?php echo esc_attr( $analytics->ga_profile['view'] ); ?>">
 						<option
 							value="0"<?php selected( ! $analytics->ga_profile['view'] ); ?>><?php _e( 'Please select', 'gianism' ); ?></option>
 					</select>

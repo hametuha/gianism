@@ -9,7 +9,7 @@ $twitter = \Gianism\Service\Twitter::get_instance();
 
 	<div class="form-row">
 		<label for="content"><i
-				class="lsf lsf-balloon"></i> <?php printf( __( 'What do you tweet as <a href="https://twitter.com/%1$s" target="_blank">@%1$s</a>?', 'gianism' ), $twitter->tw_screen_name ); ?>
+				class="lsf lsf-balloon"></i> <?php printf( __( 'What do you tweet as <a href="https://twitter.com/%1$s" target="_blank">@%1$s</a>?', 'gianism' ), esc_html( $twitter->tw_screen_name ) ); ?>
 		</label>
 		<textarea id="content" name="content"
 					placeholder="<?php echo esc_attr( __( 'Enter your tweet.', 'gianism' ) ); ?>"><?php echo esc_textarea( $post->post_content ); ?></textarea>
