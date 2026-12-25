@@ -80,12 +80,14 @@ Here is a list of change logs.
 
 ### 6.0.5
 
-* **Security:** Fix stored XSS in the confirmation dialog of login buttons.
+* **Security:** Fix stored XSS in the confirmation dialog of login buttons. Please update as soon as possible.
 * **Security:** Fix open redirect after SNS login. If you redirect users to another host after login, please allow it with the [allowed_redirect_hosts](https://developer.wordpress.org/reference/hooks/allowed_redirect_hosts/) filter hook.
 * **Security:** Google login now verifies the `state` parameter to prevent CSRF.
 * Harden output escaping on admin screens.
-* Fix a deprecation notice in PHP 8.5. Thanks @trailwww-cell!
-* Update bundled libraries.
+* The `get_response()` method for custom services now verifies SSL certificates.
+* Fix a deprecation notice in PHP 8.5. Thanks [@trailwww-cell](https://github.com/hametuha/gianism/pull/214)!
+* Update bundled libraries (guzzle, promises, psr7, phpseclib).
+* The security issues above were found in our own review following the report fixed in 6.0.4. Thanks again to Yukou Tashiro and Patchstack!
 
 ### 6.0.4
 
