@@ -247,7 +247,7 @@ abstract class AbstractService extends Application {
 			// Write session
 			$this->session->write(
 				[
-					'redirect_to' => $this->input->get( 'redirect_to' ),
+					'redirect_to' => $this->requested_redirect(),
 					'action'      => 'connect',
 				]
 			);
@@ -266,7 +266,7 @@ abstract class AbstractService extends Application {
 	 */
 	protected function handle_disconnect( \WP_Query $wp_query ) {
 		try {
-			$redirect_url = $this->input->get( 'redirect_to' ) ?: admin_url( 'profile.php' );
+			$redirect_url = $this->requested_redirect();
 			/**
 			 * Filter redirect URL
 			 */
@@ -310,7 +310,7 @@ abstract class AbstractService extends Application {
 			}
 			// Write session
 			$session = [
-				'redirect_to' => $this->input->get( 'redirect_to' ),
+				'redirect_to' => $this->requested_redirect(),
 				'action'      => 'login',
 			];
 			$blog_id = $this->input->get( 'blog_id' );
@@ -480,6 +480,43 @@ EOS;
 		 */
 		$link = apply_filters( 'gianism_link_html', $markup, $href, $text, $is_register, $this->service_name, $context );
 		return $link;
+	}
+
+	/**
+	 * Get the redirect URL requested by user.
+	 *
+	 * Anyone can craft this value, so external URLs are replaced with the profile page.
+	 * To allow other hosts, use the "allowed_redirect_hosts" filter hook of WordPress.
+	 *
+	 * @return string
+	 */
+	protected function requested_redirect() {
+		$default = admin_url( 'profile.php' );
+		$url     = $this->input->get( 'redirect_to' );
+		if ( ! is_string( $url ) || '' === $url ) {
+			return $default;
+		}
+		$allow_hosts = function ( $hosts, $host ) {
+			$hosts[] = (string) wp_parse_url( site_url(), PHP_URL_HOST );
+			// Child sites use the endpoint of the parent site.
+			if ( $host && is_multisite() && get_sites(
+				[
+					'domain'     => $host,
+					'network_id' => get_current_network_id(),
+					'archived'   => 0,
+					'spam'       => 0,
+					'deleted'    => 0,
+					'count'      => true,
+				]
+			) ) {
+				$hosts[] = $host;
+			}
+			return $hosts;
+		};
+		add_filter( 'allowed_redirect_hosts', $allow_hosts, 10, 2 );
+		$url = wp_validate_redirect( wp_unslash( $url ), $default );
+		remove_filter( 'allowed_redirect_hosts', $allow_hosts, 10 );
+		return $url;
 	}
 
 	/**
@@ -964,7 +1001,6 @@ EOS;
 		curl_setopt( $ch, CURLOPT_TIMEOUT, 20 );
 		curl_setopt( $ch, CURLOPT_CONNECTTIMEOUT, 20 );
 		curl_setopt( $ch, CURLOPT_RETURNTRANSFER, true );
-		curl_setopt( $ch, CURLOPT_SSL_VERIFYPEER, false );
 		if ( $json ) {
 			$additional_headers[] = 'Content-Type: application/json';
 		}
@@ -1002,7 +1038,7 @@ EOS;
 			curl_setopt( $ch, CURLOPT_HTTPHEADER, $additional_headers );
 		}
 		$response = curl_exec( $ch );
-		curl_close( $ch );
+		unset( $ch );
 
 		return json_decode( $response );
 	}

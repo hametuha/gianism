@@ -75,15 +75,12 @@ jQuery( document ).ready( function( $ ) {
 			GianSays.confirmDialog( message, labels, $btn.attr( 'href' ) );
 		},
 		confirmDialog: function( message, labels, url ) {
-			const list = $.map( labels, function( item ) {
-				return '<li>' + item + '</li>';
-			} ).join( '' );
 			const $markup = $( '<div class="wpg-confirm-container">' +
 				'<div class="wpg-confirm-body">' +
 				'<div class="wpg-confirm-title">' + GianismHelper.confirmLabel + '</div>' +
 				'<div class="wpg-confirm-content">' +
-				'<p>' + message + '</p>' +
-				'<ul>' + list + '</ul>' +
+				'<p></p>' +
+				'<ul></ul>' +
 				'</div>' +
 				'<div class="wpg-confirm-footer">' +
 				'<button class="deny">' + GianismHelper.btnCancel + '</button>' +
@@ -91,6 +88,11 @@ jQuery( document ).ready( function( $ ) {
 				'</div>' +
 				'</div>' +
 				'</div>' );
+			// Attributes can be written by post authors. Never treat them as HTML.
+			$markup.find( '.wpg-confirm-content p' ).text( message );
+			$markup.find( '.wpg-confirm-content ul' ).append( $.map( labels, function( item ) {
+				return $( '<li></li>' ).text( item );
+			} ) );
 			$( 'body' ).append( $markup );
 			$markup.on( 'click', 'button', function() {
 				if ( $( this ).hasClass( 'deny' ) ) {
