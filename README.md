@@ -78,6 +78,11 @@ Please report security bugs found in the source code of the Gianism plugin throu
 
 Here is a list of change logs.
 
+### 6.0.4
+
+* **Security:** Fix stored XSS in the `gianism_limit` shortcode. Sites using the X bot are affected. Please update as soon as possible. Thanks to Yukou Tashiro and Patchstack for reporting.
+* The `placeholder` attribute of `gianism_limit` now accepts only `%s` for the rest time, and HTML tags in it are escaped.
+
 ### 6.0.3
 
 * **Security:** Fix missing authorization in the Google Analytics token handling. Please update as soon as possible. Thanks to Elieve and Patchstack for reporting.
