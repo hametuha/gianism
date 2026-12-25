@@ -139,6 +139,7 @@ class Google extends AbstractService {
 		switch ( $action ) {
 			case 'login': // Let user login
 				try {
+					$this->verify_state();
 					// Authenticate and get token
 					$token   = $this->api->fetchAccessTokenWithAuthCode( $code );
 					$profile = $this->get_profile();
@@ -219,6 +220,7 @@ class Google extends AbstractService {
 					$redirect_url = admin_url( 'profile.php' );
 				}
 				try {
+					$this->verify_state();
 					// Authenticate and get token
 					$token   = $this->api->fetchAccessTokenWithAuthCode( $code );
 					$profile = $this->get_profile();
@@ -280,6 +282,19 @@ class Google extends AbstractService {
 
 
 	/**
+	 * Ensure that the callback belongs to the flow this user started.
+	 *
+	 * @throws \Exception
+	 */
+	private function verify_state() {
+		$saved = $this->session->get( 'google_state' );
+		$state = $this->input->request( 'state' );
+		if ( ! $saved || ! is_string( $state ) || ! hash_equals( $saved, $state ) ) {
+			throw new \Exception( __( 'Sorry, but wrong access. Please try again.', 'gianism' ), 403 );
+		}
+	}
+
+	/**
 	 * Returns Profile
 	 *
 	 * @depreacted Google stop Google Plus
@@ -333,6 +348,9 @@ class Google extends AbstractService {
 		switch ( $action ) {
 			case 'login':
 			case 'connect':
+				$state = wp_generate_password( 40, false );
+				$this->session->write( 'google_state', $state );
+				$this->api->setState( $state );
 				return $this->api->createAuthUrl();
 			default:
 				return false;

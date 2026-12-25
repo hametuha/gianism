@@ -213,7 +213,7 @@ class Facebook extends NoMailService {
 	public function handle_publish( \WP_Query $wp_query ) {
 		try {
 			$url = $this->get_api_url( 'publish' );
-			$this->session->write( 'redirect_to', $this->input->get( 'redirect_to' ) );
+			$this->session->write( 'redirect_to', $this->requested_redirect() );
 			$this->session->write( 'action', 'publish' );
 			$this->session->write( 'hook', $this->input->get( 'hook' ) );
 			$this->session->write( 'args', $_GET );
@@ -246,7 +246,7 @@ class Facebook extends NoMailService {
 				);
 			}
 			$url = $this->get_api_url( 'admin' );
-			$this->session->write( 'redirect_to', $this->input->get( 'redirect_to' ) );
+			$this->session->write( 'redirect_to', $this->requested_redirect() );
 			$this->session->write( 'action', 'admin' );
 			wp_redirect( $url );
 			exit;
