@@ -1038,7 +1038,7 @@ EOS;
 			curl_setopt( $ch, CURLOPT_HTTPHEADER, $additional_headers );
 		}
 		$response = curl_exec( $ch );
-		curl_close( $ch );
+		unset( $ch );
 
 		return json_decode( $response );
 	}
